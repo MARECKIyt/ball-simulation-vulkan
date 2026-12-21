@@ -89,13 +89,13 @@ namespace engine
       poolInfo.pPoolSizes = poolSizes;
 
       if (vkCreateDescriptorPool(device_, &poolInfo, nullptr, &imGuiDescriptorPool) != 0) {
-          throw std::runtime_error("nie udało się stworzyć descriptor pool dla ImGui!");
+          throw std::runtime_error("failed to create descriptor pool for ImGui");
       }
   }
 
   void Device::createInstance() {
     if (enableValidationLayers && !checkValidationLayerSupport()) {
-      throw std::runtime_error("validation layers requested, but not available!");
+      throw std::runtime_error("validation layers requested, but not available");
     }
 
     VkApplicationInfo appInfo = {};
@@ -137,7 +137,7 @@ namespace engine
     uint32_t deviceCount = 0;
     vkEnumeratePhysicalDevices(instance, &deviceCount, nullptr);
     if (deviceCount == 0) {
-      throw std::runtime_error("failed to find GPUs with Vulkan support!");
+      throw std::runtime_error("failed to find GPUs with Vulkan support");
     }
     std::cout << "Device count: " << deviceCount << std::endl;
     std::vector<VkPhysicalDevice> devices(deviceCount);
@@ -151,7 +151,7 @@ namespace engine
     }
 
     if (physicalDevice == nullptr) {
-      throw std::runtime_error("failed to find a suitable GPU!");
+      throw std::runtime_error("failed to find a suitable GPU");
     }
 
     vkGetPhysicalDeviceProperties(physicalDevice, &properties);
@@ -528,7 +528,7 @@ namespace engine
   {
     if (vkCreateImage(device_, &imageInfo, nullptr, &image) != 0)
     {
-      throw std::runtime_error("nie udało się stworzyć obrazu");
+      throw std::runtime_error("failed to create image");
     }
 
     VkMemoryRequirements memRequirements;

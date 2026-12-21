@@ -1,28 +1,29 @@
 CXX = g++
-CFLAGS = -std=c++17 -O3 -Iimgui -Iimgui/backends
+CFLAGS = -std=c++17 -O3 -Isrc -Isrc/imgui -Isrc/imgui/backends
 LDFLAGS = -lglfw3 \
           -lgdi32 -lole32 -lshell32 -lcomdlg32 \
           -lpthread \
           -lvulkan-1
 
-SRC_DIR = .
-IMGUI_DIR = imgui
-BACKENDS_DIR = imgui/backends
+SRC_DIR = src
+IMGUI_DIR = $(SRC_DIR)/imgui
+BACKENDS_DIR = $(IMGUI_DIR)/backends
 BUILD_DIR = build
 BIN_DIR = bin
-SHADER_DIR = shaders
+SHADER_DIR = $(SRC_DIR)/shaders
+SHADER_BIN_DIR = $(BIN_DIR)/shaders
 
-SRC = $(wildcard *.cpp)
+SRC = $(wildcard $(SRC_DIR)/*.cpp)
 IMGUI_SRC = $(wildcard $(IMGUI_DIR)/*.cpp)
 BACKENDS_SRC = $(wildcard $(BACKENDS_DIR)/imgui_impl_glfw.cpp \
                            $(BACKENDS_DIR)/imgui_impl_vulkan.cpp)
 
-OBJ = $(SRC:%.cpp=$(BIN_DIR)/%.o)
+OBJ = $(SRC:$(SRC_DIR)/%.cpp=$(BIN_DIR)/%.o)
 IMGUI_OBJ = $(IMGUI_SRC:$(IMGUI_DIR)/%.cpp=$(BIN_DIR)/imgui/%.o)
 BACKENDS_OBJ = $(BACKENDS_SRC:$(BACKENDS_DIR)/%.cpp=$(BIN_DIR)/imgui/backends/%.o)
 
 SHADERS_SRC = $(wildcard $(SHADER_DIR)/*.vert $(SHADER_DIR)/*.frag)
-SHADERS_SPIRV = $(SHADERS_SRC:%=%.spv)
+SHADERS_SPIRV = $(SHADERS_SRC:$(SHADER_DIR)/%=$(SHADER_BIN_DIR)/%.spv)
 
 TARGET = $(BUILD_DIR)/Gra.exe
 
@@ -32,7 +33,7 @@ DLLS = libwinpthread-1.dll \
        libstdc++-6.dll \
        glfw3.dll
 
-$(shell mkdir -p $(BIN_DIR)/imgui/backends $(BUILD_DIR))
+$(shell mkdir -p $(BIN_DIR)/imgui/backends $(SHADER_BIN_DIR) $(BUILD_DIR))
 
 all: $(TARGET) copy-dlls copy-assets
 
@@ -49,7 +50,7 @@ copy-dlls:
 		fi \
 	done
 
-$(BIN_DIR)/%.o: %.cpp
+$(BIN_DIR)/%.o: $(SRC_DIR)/%.cpp
 	$(CXX) $(CFLAGS) -c $< -o $@
 
 $(BIN_DIR)/imgui/%.o: $(IMGUI_DIR)/%.cpp
@@ -58,15 +59,15 @@ $(BIN_DIR)/imgui/%.o: $(IMGUI_DIR)/%.cpp
 $(BIN_DIR)/imgui/backends/%.o: $(BACKENDS_DIR)/%.cpp
 	$(CXX) $(CFLAGS) -c $< -o $@
 
-%.spv: %
+$(SHADER_BIN_DIR)/%.spv: $(SHADER_DIR)/%
 	glslc $< -o $@
 
 clean:
 	rm -rf $(BIN_DIR) $(BUILD_DIR)
 
-copy-assets:
-	@mkdir -p $(BUILD_DIR)/$(SHADER_DIR)
-	@cp -u $(SHADER_DIR)/*.spv $(BUILD_DIR)/$(SHADER_DIR)/
-	@cp -u Roboto-Medium.ttf $(BUILD_DIR)/
+copy-assets: $(SHADERS_SPIRV)
+	@mkdir -p $(BUILD_DIR)/shaders
+	@cp -u $(SHADERS_SPIRV) $(BUILD_DIR)/shaders/
+	@cp -u $(SRC_DIR)/font.ttf $(BUILD_DIR)/
 
 .PHONY: all clean copy-dlls copy-assets

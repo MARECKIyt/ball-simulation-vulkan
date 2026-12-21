@@ -185,7 +185,7 @@ namespace engine
     createInfo.oldSwapchain = oldSwapChain == nullptr ? nullptr : oldSwapChain->swapChain;
 
     if (vkCreateSwapchainKHR(device.device(), &createInfo, nullptr, &swapChain) != 0)
-      throw std::runtime_error("nie udalo sie stworzyc swap chain");
+      throw std::runtime_error("failed to create swap chain");
 
     vkGetSwapchainImagesKHR(device.device(), swapChain, &imageCount, nullptr);
     swapChainImages.resize(imageCount);
@@ -369,7 +369,7 @@ namespace engine
       if (vkCreateSemaphore(device.device(), &semaphoreInfo, nullptr, &imageAvailableSemaphores[i]) != 0 ||
           vkCreateSemaphore(device.device(), &semaphoreInfo, nullptr, &renderFinishedSemaphores[i]) != 0 ||
           vkCreateFence(device.device(), &fenceInfo, nullptr, &inFlightFences[i]) != 0)
-        throw std::runtime_error("failed to create synchronization objects for a frame!");
+        throw std::runtime_error("failed to create synchronization objects for a frame");
     }
   }
 
