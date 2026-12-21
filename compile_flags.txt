@@ -1,0 +1,5 @@
+-xc++
+-std=c++17
+-Isrc
+-Isrc/imgui
+-Isrc/imgui/backends
