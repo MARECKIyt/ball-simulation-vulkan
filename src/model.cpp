@@ -1,6 +1,8 @@
 #include "model.hpp"
 
+#include <algorithm>
 #include <cassert>
+#include <cstddef>
 #include <cstring>
 
 namespace engine
@@ -8,15 +10,13 @@ namespace engine
     Model::Model(Device& device, const std::vector<Vertex> &vertices) : device{device}
     {
         CreateVertexBuffers(vertices);
-        CreateInstanceBuffer(65536); // rezerwacja miejsca dla maksymalnej liczby kulek czyli 2^16 bo więcej raczej nikt nie będzie chiał symulować
     }
 
     Model::~Model()
     {
+        DestroyInstanceBuffers();
         vkDestroyBuffer(device.device(), vertexBuffer, nullptr);
         vkFreeMemory(device.device(), vertexBufferMemory, nullptr);
-        vkDestroyBuffer(device.device(), instanceBuffer, nullptr);
-        vkFreeMemory(device.device(), instanceBufferMemory, nullptr);
     }
 
     void Model::CreateVertexBuffers(const std::vector<Vertex> &vertices)
@@ -74,36 +74,56 @@ namespace engine
         return attrs;
     }
 
-    void Model::CreateInstanceBuffer(size_t maxInstances)
+    void Model::DestroyInstanceBuffers()
     {
-        maxInstanceCount = maxInstances;
-        VkDeviceSize bufferSize = sizeof(InstanceData) * maxInstances;
-        device.createBuffer(
-            bufferSize,
-            VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
-            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
-            instanceBuffer,
-            instanceBufferMemory
-        );
+        for (InstanceBuffer& ib : instanceBuffers)
+        {
+            if (ib.mapped) vkUnmapMemory(device.device(), ib.memory);
+            if (ib.buffer != VK_NULL_HANDLE) vkDestroyBuffer(device.device(), ib.buffer, nullptr);
+            if (ib.memory != VK_NULL_HANDLE) vkFreeMemory(device.device(), ib.memory, nullptr);
+        }
+        instanceBuffers.clear();
     }
 
-    void Model::UpdateInstances(const std::vector<InstanceData>& instances)
+    void Model::SetFrameCount(size_t count)
     {
-        instanceCount = static_cast<uint32_t>(
-            std::min(instances.size(), maxInstanceCount)
-        );
+        if (count == instanceBuffers.size()) return;
+
+        DestroyInstanceBuffers();
+        instanceBuffers.resize(count);
+
+        VkDeviceSize bufferSize = sizeof(InstanceData) * MAX_INSTANCES;
+        for (InstanceBuffer& ib : instanceBuffers)
+        {
+            device.createBuffer(
+                bufferSize,
+                VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
+                VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+                ib.buffer,
+                ib.memory
+            );
+            // mapujemy raz na stałe, pamięć jest HOST_COHERENT więc nie trzeba flushować
+            vkMapMemory(device.device(), ib.memory, 0, bufferSize, 0, &ib.mapped);
+        }
+    }
+
+    Model::InstanceData* Model::MapInstances(size_t frame)
+    {
+        assert(frame < instanceBuffers.size() && "najpierw wywołaj SetFrameCount");
+        return static_cast<InstanceData*>(instanceBuffers[frame].mapped);
+    }
+
+    void Model::SetInstanceCount(uint32_t count)
+    {
+        instanceCount = std::min<uint32_t>(count, static_cast<uint32_t>(MAX_INSTANCES));
+    }
+
+    void Model::BindAndDraw(VkCommandBuffer commandBuffer, size_t frame)
+    {
+        assert(frame < instanceBuffers.size() && "najpierw wywołaj SetFrameCount");
         if (instanceCount == 0) return;
 
-        void* data;
-        vkMapMemory(device.device(), instanceBufferMemory, 0,
-                    sizeof(InstanceData) * instanceCount, 0, &data);
-        memcpy(data, instances.data(), sizeof(InstanceData) * instanceCount);
-        vkUnmapMemory(device.device(), instanceBufferMemory);
-    }
-
-    void Model::BindAndDraw(VkCommandBuffer commandBuffer)
-    {
-        VkBuffer buffers[] = {vertexBuffer, instanceBuffer};
+        VkBuffer buffers[] = {vertexBuffer, instanceBuffers[frame].buffer};
         VkDeviceSize offsets[] = {0, 0};
         vkCmdBindVertexBuffers(commandBuffer, 0, 2, buffers, offsets);
         vkCmdDraw(commandBuffer, vertexCount, instanceCount, 0, 0);

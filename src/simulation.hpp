@@ -6,6 +6,8 @@
 
 namespace engine
 {
+    using Para = std::pair<uint16_t, uint16_t>;
+
     const float minX = -1.0f;
     inline float maxX = 1.0f;
     const float minY = -1.0f;
@@ -13,8 +15,8 @@ namespace engine
     inline float g = 0.2f;
     inline float timeScale = 1.0f;
     inline bool symulacjaAktywna = true;
-    const bool mierzCzas = false;
     inline uint8_t liczbaWatkow = 1;
+    inline uint8_t kawalki;
     inline uint16_t nextId = 0;
 
     struct Ball
@@ -37,8 +39,14 @@ namespace engine
         std::vector<Ball> balls;
         float dt;
         uint8_t krokiFizyki = 1;
-        std::chrono::_V2::system_clock::time_point start;
-        std::chrono::_V2::system_clock::time_point end;
+        std::chrono::high_resolution_clock::time_point start;
+        std::chrono::high_resolution_clock::time_point end;
+        uint32_t czasPoruszaniaKulek;
+        uint32_t czasSortowaniaKulek;
+        uint32_t czasWyszukiwaniaKolizjiKulek;
+        uint32_t czasRozwiazywaniaKolizjiKulek;
+        std::vector<std::vector<Para>> pary;
+        std::vector<uint16_t> numeryKawalkow;
 
         Simulation();
 

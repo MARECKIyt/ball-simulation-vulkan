@@ -14,9 +14,7 @@ void main()
     float aspect = instSizeAspect.y;
 
     vec2 p = position * size + instPosition;
-    float simWidthInNDC = 2.0 / aspect;
-    p.x = p.x / aspect;
-    p.x += -1.0 + simWidthInNDC / 2.0;
+    p.x = (p.x + 1.0) / aspect - 1.0;
 
     gl_Position = vec4(p, 0.0, 1.0);
     fragColor = instColor;

@@ -1,5 +1,5 @@
 CXX = g++
-CFLAGS = -std=c++17 -O3 -Isrc -Isrc/imgui -Isrc/imgui/backends
+CFLAGS = -std=c++17 -Ofast -Isrc -Isrc/imgui -Isrc/imgui/backends
 LDFLAGS = -lglfw3 \
           -lgdi32 -lole32 -lshell32 -lcomdlg32 \
           -lpthread \
