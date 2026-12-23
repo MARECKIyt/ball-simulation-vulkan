@@ -6,6 +6,7 @@
 | Left drag on a ball | Push it around (set **Mouse drag force** above 0) |
 | Right click on a ball | Delete it |
 | `-` / `=` | Decrease / increase UI font size |
+| F11 | Switch fullscreen mode |
 
 ## Building
 
