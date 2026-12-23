@@ -34,7 +34,7 @@ namespace engine
         const uint32_t dlugoscBenchmarka = 120;
         bool benchmark = false;
         bool pokazywanieWynikowBenchmarka = false;
-        u_int32_t liczbaKlatek = 0;
+        uint32_t liczbaKlatek = 0;
         std::chrono::high_resolution_clock::time_point startBenchmarka;
         std::chrono::high_resolution_clock::time_point koniecBenchmarka;
         uint32_t wynikBenchmarka;

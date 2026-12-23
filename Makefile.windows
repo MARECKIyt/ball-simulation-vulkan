@@ -27,7 +27,7 @@ SHADERS_SPIRV = $(SHADERS_SRC:$(SHADER_DIR)/%=$(SHADER_BIN_DIR)/%.spv)
 
 TARGET = $(BUILD_DIR)/Gra.exe
 
-MINGW_DLL_DIR = /mingw64/bin
+MINGW_DLL_DIR = /ucrt64/bin
 DLLS = libwinpthread-1.dll \
        libgcc_s_seh-1.dll \
        libstdc++-6.dll \

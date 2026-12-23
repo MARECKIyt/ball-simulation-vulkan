@@ -46,17 +46,17 @@ make -f Makefile.linux
 
 ### Windows
 
-Install [MSYS2](https://www.msys2.org/), open the **MSYS2 MINGW64** shell and run:
+Install [MSYS2](https://www.msys2.org/), open the **MSYS2 UCRT64** shell and run:
 
 ```bash
 pacman -Syu
 pacman -S make \
-    mingw-w64-x86_64-gcc \
-    mingw-w64-x86_64-glfw \
-    mingw-w64-x86_64-glm \
-    mingw-w64-x86_64-vulkan-headers \
-    mingw-w64-x86_64-vulkan-loader \
-    mingw-w64-x86_64-shaderc
+  mingw-w64-ucrt-x86_64-gcc \
+  mingw-w64-ucrt-x86_64-glfw \
+  mingw-w64-ucrt-x86_64-glm \
+  mingw-w64-ucrt-x86_64-vulkan-headers \
+  mingw-w64-ucrt-x86_64-vulkan-loader \
+  mingw-w64-ucrt-x86_64-shaderc
 ```
 
 Then go to the project folder, build and run:
