@@ -1,9 +1,11 @@
 CXX = g++
-CFLAGS = -std=c++17 -Ofast -Isrc -Isrc/imgui -Isrc/imgui/backends
+CFLAGS = -std=c++17 -O3 -Isrc -Isrc/imgui -Isrc/imgui/backends
 LDFLAGS = -lglfw3 \
           -lgdi32 -lole32 -lshell32 -lcomdlg32 \
           -lpthread \
-          -lvulkan-1
+          -ltbb12 \
+          -lvulkan-1 \
+		  -mwindows
 
 SRC_DIR = src
 IMGUI_DIR = $(SRC_DIR)/imgui
@@ -27,10 +29,11 @@ SHADERS_SPIRV = $(SHADERS_SRC:$(SHADER_DIR)/%=$(SHADER_BIN_DIR)/%.spv)
 
 TARGET = $(BUILD_DIR)/Gra.exe
 
-MINGW_DLL_DIR = /ucrt64/bin
+MINGW_DLL_DIR = $(MINGW_PREFIX)/bin
 DLLS = libwinpthread-1.dll \
        libgcc_s_seh-1.dll \
        libstdc++-6.dll \
+       libtbb12.dll \
        glfw3.dll
 
 $(shell mkdir -p $(BIN_DIR)/imgui/backends $(SHADER_BIN_DIR) $(BUILD_DIR))
