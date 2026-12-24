@@ -120,8 +120,12 @@ namespace engine
         pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
         pipelineLayoutInfo.setLayoutCount = 0;
         pipelineLayoutInfo.pSetLayouts = nullptr;
-        pipelineLayoutInfo.pushConstantRangeCount = 0;
-        pipelineLayoutInfo.pPushConstantRanges = nullptr;
+        VkPushConstantRange pushRange{};
+        pushRange.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
+        pushRange.offset = 0;
+        pushRange.size = sizeof(float); // aspect
+        pipelineLayoutInfo.pushConstantRangeCount = 1;
+        pipelineLayoutInfo.pPushConstantRanges = &pushRange;
         if (vkCreatePipelineLayout(device.device(), &pipelineLayoutInfo, nullptr, &pipelineLayout) != 0)
         {
             throw std::runtime_error("failed to create pipeline layout");
@@ -214,16 +218,14 @@ namespace engine
     {
         const uint32_t instanceCount = static_cast<uint32_t>(std::min<size_t>(simulation.balls.size(), Model::MAX_INSTANCES));
         Model::InstanceData* out = modelCircle->MapInstances(imageIndex);
-        constexpr float inv255 = 1.0f / 255.0f;
         const Ball* first = simulation.balls.data();
         std::for_each(std::execution::par_unseq, first, first + instanceCount,
         [&](const Ball& ball)
         {
             out[&ball - first] = {
-                {ball.r * inv255, ball.g * inv255, ball.b * inv255},
                 {ball.px, ball.py},
                 ball.radius,
-                aspect
+                {ball.r, ball.g, ball.b, 255}
             };
         });
         modelCircle->SetInstanceCount(instanceCount);
@@ -267,6 +269,7 @@ namespace engine
         vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
 
         pipeline->Bind(commandBuffer);
+        vkCmdPushConstants(commandBuffer, pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(float), &aspect);
         modelCircle->BindAndDraw(commandBuffer, imageIndex);
 
         ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), commandBuffer);

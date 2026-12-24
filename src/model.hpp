@@ -23,19 +23,19 @@ namespace engine
 
         struct InstanceData
         {
-            glm::vec3 color;
             glm::vec2 position;
             float size;
-            float aspectRatio;
+            uint8_t color[4];
         };
+        static_assert(sizeof(InstanceData) == 16, "InstanceData powinno mieć 16 bajtów");
 
-        static constexpr size_t MAX_INSTANCES = 65535;
+        static constexpr size_t MAX_INSTANCES = 65536;
 
         Model(Device& device, const std::vector<Vertex> &vertices);
         ~Model();
         Model(const Model&) = delete;
         Model &operator=(const Model&) = delete;
-        
+
         void SetFrameCount(size_t count);
 
         InstanceData* MapInstances(size_t frame);
